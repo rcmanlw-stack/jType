@@ -268,6 +268,9 @@ function renderProgress() {
 }
 
 function startGame() {
+
+// startGame() 內的 pool 取得邏輯：
+  
   if (currentFilter === "五十音特訓") {
     const candidates = currentGojuonTab === "mistake" ? getMistakeKanaList() : Array.from(selectedKanaSet);
     if (candidates.length === 0) { alert(t().alertNoKana); return; }
