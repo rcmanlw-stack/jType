@@ -1,0 +1,251 @@
+:root {
+  /* 預設夜間模式 (Dark) */
+  --bg: #0f172a;
+  --card: #1e293b;
+  --surface: #0f172a;
+  --surface-hover: #334155;
+  --border: #334155;
+  --border-subtle: #1e293b;
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-text: #0f172a;
+  --vocab-accent: #c084fc;
+  --kana-accent: #34d399;
+  --success: #4ade80;
+  --warning: #facc15;
+  --error: #f87171;
+  --text: #f8fafc;
+  --romaji-todo: #cbd5e1;
+  --muted: #94a3b8;
+  --shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+  --font-sys: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-ja: "Klee One", "Hiragino Kaku Gothic ProN", "Yu Gothic", serif;
+}
+
+/* 日間模式 (Light) — 柔和和紙護眼配色 */
+[data-theme="light"] {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --surface: #f8fafc;
+  --surface-hover: #e2e8f0;
+  --border: #cbd5e1;
+  --border-subtle: #e2e8f0;
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-text: #ffffff;
+  --vocab-accent: #7e22ce;
+  --kana-accent: #059669;
+  --success: #16a34a;
+  --warning: #d97706;
+  --error: #dc2626;
+  --text: #0f172a;
+  --romaji-todo: #475569;
+  --muted: #64748b;
+  --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body, button, input { font-family: var(--font-sys); }
+:lang(ja), .ja-text { font-family: var(--font-ja); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 16px;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+.container {
+  width: 100%;
+  max-width: 920px;
+  background: var(--card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  transition: background-color 0.25s, border-color 0.25s;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+}
+
+h1 { font-size: clamp(1.05rem, 2.5vw, 1.3rem); margin: 0; color: var(--accent); text-align: left; }
+.header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.icon-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.icon-btn:hover { background: var(--surface-hover); }
+
+.lang-switch { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+.lang-btn { background: transparent; color: var(--muted); padding: 4px 9px; font-size: 0.8rem; border-radius: 6px; }
+.lang-btn.active { background: var(--surface-hover); color: var(--text); font-weight: 600; }
+
+.stats { display: flex; gap: 14px; font-size: 0.9rem; color: var(--muted); }
+.stats span b { color: var(--text); font-size: 1.05rem; }
+
+/* 工具列與橫向可滑動分類列 */
+.toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.tool-actions, .gojuon-tabs, .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.filter-btn { padding: 6px 12px; font-size: 0.84rem; background: var(--surface); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.filter-btn.active { background: var(--accent); color: var(--accent-text); font-weight: 600; border-color: var(--accent); }
+.filter-btn[data-level="詞彙特訓"].active { background: var(--vocab-accent); border-color: var(--vocab-accent); color: #ffffff; }
+.filter-btn[data-level="五十音特訓"].active { background: var(--kana-accent); border-color: var(--kana-accent); color: #ffffff; }
+
+/* 五十音面板 */
+.gojuon-panel { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; text-align: left; }
+.gojuon-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px; }
+.script-switch { display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+.script-btn, .gtab-btn { padding: 5px 11px; font-size: 0.82rem; background: var(--card); color: var(--muted); border-radius: 6px; border: 1px solid var(--border); }
+.script-btn { background: transparent; border: none; }
+.script-btn.active { background: var(--kana-accent); color: #ffffff; font-weight: 600; }
+.gtab-btn.active { background: var(--accent); color: var(--accent-text); font-weight: 600; border-color: var(--accent); }
+.gtab-btn[data-gtab="mistake"].active { background: var(--error); color: #ffffff; border-color: var(--error); }
+.gojuon-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 0.82rem; color: var(--muted); }
+
+.kana-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.kana-grid-table { width: 100%; border-collapse: separate; border-spacing: 4px; text-align: center; }
+.kana-grid-table th { background: var(--card); border: 1px solid var(--border); color: var(--accent); font-size: 0.8rem; padding: 6px 4px; border-radius: 6px; cursor: pointer; user-select: none; white-space: nowrap; }
+.kana-grid-table th:hover { background: var(--surface-hover); }
+.kana-grid-table th.corner { cursor: default; color: var(--muted); background: transparent; border-color: transparent; }
+
+.kana-cell { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 4px; cursor: pointer; user-select: none; min-width: 52px; }
+.kana-cell:hover { border-color: var(--kana-accent); }
+.kana-cell.selected { background: rgba(16, 185, 129, 0.16); border-color: var(--kana-accent); box-shadow: inset 0 0 0 1px var(--kana-accent); }
+.kana-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+.kana-cell .k-char { font-family: var(--font-ja); font-size: 1.2rem; font-weight: 600; color: var(--text); display: block; line-height: 1.3; }
+.kana-cell .k-acc { font-family: var(--font-sys); font-size: 0.7rem; display: block; margin-top: 2px; }
+.acc-none { color: var(--muted); opacity: 0.7; }
+.acc-high { color: var(--success); }
+.acc-mid  { color: var(--warning); }
+.acc-low  { color: var(--error); font-weight: 600; }
+
+.mistake-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; max-height: 250px; overflow-y: auto; }
+.mistake-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; }
+.mistake-card .m-info b { font-family: var(--font-ja); font-size: 1.25rem; font-weight: 600; color: var(--error); margin-right: 6px; }
+.mistake-card .m-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+.remove-mistake-btn { background: rgba(239, 68, 68, 0.14); color: var(--error); padding: 4px 8px; font-size: 0.76rem; border-radius: 6px; }
+
+/* 遊戲主區 — 使用 clamp() 流體縮放適應大小螢幕 */
+.badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--accent); }
+.badge.vocab { background: rgba(168, 85, 247, 0.14); border-color: var(--vocab-accent); color: var(--vocab-accent); }
+.badge.kana-mode { background: rgba(16, 185, 129, 0.14); border-color: var(--kana-accent); color: var(--kana-accent); }
+
+.kanji { font-family: var(--font-ja); font-size: clamp(1.5rem, 4.5vw, 2.35rem); font-weight: 600; margin: 8px 0; line-height: 1.45; letter-spacing: 2px; word-break: keep-all; overflow-wrap: break-word; }
+.kanji.sys-msg { font-family: var(--font-sys); font-size: clamp(1.2rem, 3.2vw, 1.65rem); letter-spacing: 0.5px; }
+.kana { font-family: var(--font-ja); font-size: clamp(0.98rem, 2.5vw, 1.2rem); color: var(--muted); margin-bottom: 14px; letter-spacing: 1.5px; }
+.kana .done { color: var(--success); }
+
+.romaji-box {
+  position: relative;
+  font-family: "Consolas", "Monaco", monospace;
+  font-size: clamp(1.15rem, 3.5vw, 1.55rem);
+  letter-spacing: 2px;
+  background: var(--surface);
+  padding: 16px;
+  border-radius: 10px;
+  margin: 14px 0;
+  word-break: break-all;
+  border: 2px solid var(--border);
+  cursor: text;
+}
+.romaji-box:focus-within { border-color: var(--accent); }
+.romaji-box.shake { border-color: var(--error); animation: shake 0.2s ease-in-out; }
+.romaji-done { color: var(--success); }
+.romaji-todo { color: var(--romaji-todo); }
+
+/* 隱藏的手機軟鍵盤觸發框（字體設 16px 防止 iOS 自動放大畫面） */
+#mobile-catcher {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px;
+  border: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+}
+
+.meaning { font-size: 0.95rem; color: var(--text); margin-bottom: 6px; }
+.source-note { font-size: 0.82rem; color: var(--muted); margin-bottom: 18px; min-height: 1.2em; }
+
+.controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+button { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; cursor: pointer; transition: background 0.15s; }
+button:hover { background: var(--surface-hover); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+button.primary:hover { background: var(--accent-hover); }
+button.sm { padding: 5px 10px; font-size: 0.82rem; }
+button.warn { color: var(--warning); }
+
+/* 結算與自訂題庫 */
+.result-panel { display: none; background: var(--surface); border-radius: 12px; padding: 18px; margin: 16px 0; text-align: left; border: 1px solid var(--border); }
+.result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.stat-card { background: var(--card); border: 1px solid var(--border-subtle); padding: 12px 8px; border-radius: 8px; text-align: center; }
+.stat-card .label { font-size: 0.78rem; color: var(--muted); }
+.stat-card .val { font-size: 1.35rem; font-weight: 600; color: var(--accent); margin-top: 4px; }
+.weak-kana { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--border-subtle); padding-top: 12px; }
+.weak-tag { font-family: var(--font-ja); display: inline-block; background: rgba(239, 68, 68, 0.14); color: var(--error); padding: 2px 8px; border-radius: 6px; margin: 4px 4px 0 0; font-weight: 600; }
+
+.custom-panel { display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); text-align: left; }
+.custom-panel h3 { margin: 0 0 12px 0; font-size: 1rem; color: var(--accent); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; margin-bottom: 12px; }
+input { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 6px; font-size: 16px; }
+input:focus { outline: none; border-color: var(--accent); }
+.custom-list { max-height: 160px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+.custom-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--border-subtle); font-size: 0.88rem; }
+.custom-item b, .custom-item span.ja-kana { font-family: var(--font-ja); }
+.del-btn { background: transparent; border: none; color: var(--error); padding: 4px 8px; font-size: 0.8rem; }
+.hint { margin-top: 16px; font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+/* ================= 手機與平板小螢幕專屬響應式斷點 ================= */
+@media (max-width: 640px) {
+  body { padding: 8px; align-items: flex-start; }
+  .container { padding: 16px 14px; border-radius: 12px; }
+  header { gap: 8px; padding-bottom: 10px; margin-bottom: 12px; }
+  .header-right { width: 100%; justify-content: space-between; }
+  .stats { gap: 10px; font-size: 0.84rem; }
+
+  /* 分類按鈕改為單行橫向滑動，節省手機垂直高度 */
+  .toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .filter-group { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .filter-group::-webkit-scrollbar { display: none; }
+  .tool-actions { justify-content: flex-end; }
+
+  /* 五十音表格在手機上更緊湊 */
+  .gojuon-panel { padding: 12px 10px; }
+  .kana-cell { min-width: 44px; padding: 5px 2px; }
+  .kana-cell .k-char { font-size: 1.05rem; }
+  .kana-cell .k-acc { font-size: 0.65rem; }
+
+  .romaji-box { padding: 12px 10px; letter-spacing: 1px; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .controls button.primary { grid-column: 1 / -1; }
+  .form-row { grid-template-columns: 1fr; }
+}
+
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }

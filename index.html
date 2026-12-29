@@ -1,1 +1,123 @@
-<h1>Hello World</h1>
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>早口言葉・日文急口令與五十音打字挑戰</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1 id="app-title">⚡ <span lang="ja">早口言葉</span>・日文急口令打字</h1>
+    <div class="header-right">
+      <button class="icon-btn" id="theme-toggle-btn" title="切換日夜模式">🌙</button>
+      <div class="lang-switch" id="lang-switch">
+        <button class="lang-btn active" data-lang="zh">繁中</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="ja" lang="ja">日本語</button>
+      </div>
+      <div class="stats">
+        <div><span data-i18n="time">時間</span>：<b id="timer">60</b>s</div>
+        <div><span data-i18n="combo">連擊</span>：<b id="combo">0</b></div>
+        <div><span data-i18n="score">分數</span>：<b id="score">0</b></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="filter-group" id="level-filters">
+      <button class="filter-btn active" data-level="ALL" data-i18n="catAll">全部句子</button>
+      <button class="filter-btn" data-level="五十音特訓" data-i18n="catGojuon">🔤 五十音特訓</button>
+      <button class="filter-btn" data-level="詞彙特訓" data-i18n="catVocab">✨ 詞彙特訓</button>
+      <button class="filter-btn" data-level="經典入門" data-i18n="catEasy">經典入門</button>
+      <button class="filter-btn" data-level="進階節奏" data-i18n="catMid">進階節奏</button>
+      <button class="filter-btn" data-level="魔王挑戰" data-i18n="catHard">魔王挑戰</button>
+      <button class="filter-btn" data-level="自訂題庫" data-i18n="catCustom">自訂題庫</button>
+    </div>
+    <div class="tool-actions">
+      <button class="sm" id="sound-toggle-btn"></button>
+      <button class="sm" id="custom-toggle-btn" data-i18n="manageCustom">📝 管理題庫</button>
+    </div>
+  </div>
+
+  <!-- 五十音控制台 -->
+  <div class="gojuon-panel" id="gojuon-panel">
+    <div class="gojuon-header">
+      <div class="gojuon-tabs" id="gojuon-tabs">
+        <button class="gtab-btn active" data-gtab="seion" data-i18n="tabSeion">清音 (五十音)</button>
+        <button class="gtab-btn" data-gtab="dakuon" data-i18n="tabDakuon">濁音・半濁音</button>
+        <button class="gtab-btn" data-gtab="yoon" data-i18n="tabYoon">拗音</button>
+        <button class="gtab-btn" data-gtab="mistake">🎯 <span data-i18n="tabMistake">常錯假名</span> (<span id="mistake-count">0</span>)</button>
+      </div>
+      <div class="script-switch" id="script-switch">
+        <button class="script-btn active" data-script="hiragana" data-i18n="scriptHira">平假名</button>
+        <button class="script-btn" data-script="katakana" data-i18n="scriptKata">片假名</button>
+        <button class="script-btn" data-script="both" data-i18n="scriptBoth">混合</button>
+      </div>
+    </div>
+
+    <div class="gojuon-actions" id="gojuon-actions">
+      <div data-i18n="gojuonTip">💡 點擊「行首」或「段首」可整排選取，或直接點擊個別假名</div>
+      <div class="btn-row">
+        <button class="sm" id="select-all-kana-btn" data-i18n="selectAll">全選本頁</button>
+        <button class="sm" id="clear-all-kana-btn" data-i18n="clearAll">清空選擇</button>
+        <button class="sm warn" id="reset-kana-stats-btn" data-i18n="resetStats">重置統計</button>
+      </div>
+    </div>
+    <div id="gojuon-content"></div>
+  </div>
+
+  <!-- 主遊戲區 -->
+  <div id="game-area">
+    <div class="badge" id="level-badge">經典入門</div>
+    <div class="kanji" id="kanji-display">按下「開始挑戰」或按空白鍵</div>
+    <div class="kana" id="kana-display" lang="ja">はやくちことば</div>
+    <!-- 點擊羅馬拼音框可在手機上直接喚起系統英文鍵盤 -->
+    <div class="romaji-box" id="romaji-box" title="點擊以喚起鍵盤">
+      <span class="romaji-done" id="romaji-done"></span><span class="romaji-todo" id="romaji-todo">PRESS SPACE TO START</span>
+      <input type="text" id="mobile-catcher" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Mobile typing input" />
+    </div>
+    <div class="meaning" id="meaning-display"></div>
+    <div class="source-note" id="source-note"></div>
+  </div>
+
+  <!-- 結算面板 -->
+  <div class="result-panel" id="result-panel">
+    <div class="result-grid">
+      <div class="stat-card"><div class="label" data-i18n="resScore">最終得分</div><div class="val" id="res-score">0</div></div>
+      <div class="stat-card"><div class="label" data-i18n="resKpm">打字速度 (KPM)</div><div class="val" id="res-kpm">0</div></div>
+      <div class="stat-card"><div class="label" data-i18n="resAcc">按鍵正確率</div><div class="val" id="res-acc">100%</div></div>
+      <div class="stat-card"><div class="label" data-i18n="resMaxCombo">最高連擊</div><div class="val" id="res-max-combo">0</div></div>
+    </div>
+    <div class="weak-kana" id="res-weak-kana"></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="start-btn"></button>
+    <button id="speak-btn" data-i18n="speakBtn">🔊 朗讀這題</button>
+    <button id="skip-btn" data-i18n="skipBtn">⏭️ 跳過這題</button>
+  </div>
+
+  <!-- 自訂題庫抽屜 -->
+  <div class="custom-panel" id="custom-panel">
+    <h3 data-i18n="customTitle">➕ 新增自訂題目（自動儲存於瀏覽器）</h3>
+    <div class="form-row">
+      <input type="text" id="in-kanji" lang="ja" />
+      <input type="text" id="in-kana" lang="ja" />
+      <input type="text" id="in-meaning" />
+      <button class="primary" id="add-q-btn" data-i18n="addBtn">新增題目</button>
+    </div>
+    <div class="custom-list" id="custom-list"></div>
+  </div>
+
+  <div class="hint" data-i18n="footerHint">提示：進行中按 Esc 可提前結算；手機用戶點擊輸入框可喚起英文鍵盤。</div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
