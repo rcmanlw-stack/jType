@@ -25,6 +25,16 @@ let kanaStats = JSON.parse(localStorage.getItem("hayakuchi_kana_stats") || "{}")
 let customQuestions = JSON.parse(localStorage.getItem("hayakuchi_custom_q") || "[]");
 let selectedKanaSet = new Set(["あ", "い", "う", "え", "お"]);
 
+// 詞彙勾選集合（預設全選，並自動保存於 localStorage）
+const savedVocabSel = JSON.parse(localStorage.getItem("hayakuchi_vocab_sel") || "null");
+let selectedVocabSet = new Set(
+  Array.isArray(savedVocabSel) ? savedVocabSel : VOCAB_QUESTIONS.map((_, idx) => idx)
+);
+
+function saveVocabSelection() {
+  localStorage.setItem("hayakuchi_vocab_sel", JSON.stringify(Array.from(selectedVocabSet)));
+}
+
 let currentFilter = "ALL";
 let currentGojuonTab = "seion";
 let currentScript = "hiragana";
@@ -55,17 +65,55 @@ const elCombo = document.getElementById("combo");
 const elScore = document.getElementById("score");
 const elResultPanel = document.getElementById("result-panel");
 
-// --- 1. 狀態初始化區塊加入詞彙勾選集合（預設全選） ---
-const savedVocabSel = JSON.parse(localStorage.getItem("hayakuchi_vocab_sel") || "null");
-let selectedVocabSet = new Set(
-  Array.isArray(savedVocabSel) ? savedVocabSel : VOCAB_QUESTIONS.map((_, idx) => idx)
-);
+function t() { return I18N[currentLang]; }
 
-function saveVocabSelection() {
-  localStorage.setItem("hayakuchi_vocab_sel", JSON.stringify(Array.from(selectedVocabSet)));
+function getLevelDisplayName(rawLevel) {
+  const map = {
+    "五十音特訓": t().catGojuon.replace(/^[^\s]+\s/, ""),
+    "詞彙特訓": t().catVocab.replace(/^[^\s]+\s/, ""),
+    "經典入門": t().catEasy,
+    "進階節奏": t().catMid,
+    "魔王挑戰": t().catHard,
+    "自訂題庫": t().catCustom
+  };
+  return map[rawLevel] || rawLevel;
 }
 
-// --- 2. 詞彙列表渲染與互動 ---
+// --- 3. 三語介面同步更新 ---
+function applyLanguage() {
+  const dict = t();
+  document.documentElement.lang = dict.htmlLang;
+  document.getElementById("app-title").innerHTML = `⚡ <span lang="ja">早口言葉</span>${dict.titleSuffix}`;
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (typeof dict[key] === "string") el.textContent = dict[key];
+  });
+
+  document.getElementById("sound-toggle-btn").textContent = isSoundEnabled() ? dict.soundOn : dict.soundOff;
+  document.getElementById("start-btn").textContent = isPlaying ? dict.restartBtn : dict.startBtn;
+  document.getElementById("in-kanji").placeholder = dict.phKanji;
+  document.getElementById("in-kana").placeholder = dict.phKana;
+  document.getElementById("in-meaning").placeholder = dict.phMeaning;
+
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
+
+  if (!isPlaying && elResultPanel.style.display !== "block") {
+    elBadge.textContent = getLevelDisplayName(currentFilter === "ALL" ? "經典入門" : currentFilter);
+    elKanji.className = "kanji sys-msg";
+    elKanji.removeAttribute("lang");
+    elKanji.textContent = dict.idleTitle;
+    elMeaning.textContent = dict.idleMeaning;
+  } else if (isPlaying && currentQuestionObj) {
+    renderCurrentQuestionMeta();
+  }
+
+  if (currentFilter === "五十音特訓") renderGojuonContent();
+  if (currentFilter === "詞彙特訓") renderVocabList();
+  renderCustomList();
+}
+
+// --- 4. 詞彙列表渲染與勾選互動 ---
 function renderVocabList() {
   const dict = t();
   const grid = document.getElementById("vocab-list-grid");
@@ -119,83 +167,7 @@ document.getElementById("clear-all-vocab-btn").addEventListener("click", () => {
   renderVocabList();
 });
 
-// --- 3. 在 applyLanguage() 中同步更新詞彙列表語系 ---
-// 在 applyLanguage() 結尾補上一行：
-if (currentFilter === "詞彙特訓") renderVocabList();
-
-// --- 4. 在分類切換監聽器中控制 vocab-panel 顯示與隱藏 ---
-document.getElementById("level-filters").addEventListener("click", (e) => {
-  if (!e.target.classList.contains("filter-btn")) return;
-  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-  e.target.classList.add("active");
-  currentFilter = e.target.dataset.level;
-
-  const gojuonPanel = document.getElementById("gojuon-panel");
-  const vocabPanel = document.getElementById("vocab-panel");
-
-  gojuonPanel.style.display = currentFilter === "五十音特訓" ? "block" : "none";
-  vocabPanel.style.display = currentFilter === "詞彙特訓" ? "block" : "none";
-
-  if (currentFilter === "五十音特訓") renderGojuonContent();
-  if (currentFilter === "詞彙特訓") renderVocabList();
-
-  if (!isPlaying) applyLanguage();
-  else startGame();
-});
-
-// --- 5. 在 startGame() 中只抽取「已勾選」的詞彙進入打字練習 ---
-  } else if (currentFilter === "詞彙特訓") {
-    const pickedPool = VOCAB_QUESTIONS.filter((_, idx) => selectedVocabSet.has(idx));
-    if (pickedPool.length === 0) { alert(t().alertNoVocab); return; }
-    activePool = [...pickedPool].sort(() => Math.random() - 0.5);
-  }
-function t() { return I18N[currentLang]; }
-
-function getLevelDisplayName(rawLevel) {
-  const map = {
-    "五十音特訓": t().catGojuon.replace(/^[^\s]+\s/, ""),
-    "詞彙特訓": t().catVocab.replace(/^[^\s]+\s/, ""),
-    "經典入門": t().catEasy,
-    "進階節奏": t().catMid,
-    "魔王挑戰": t().catHard,
-    "自訂題庫": t().catCustom
-  };
-  return map[rawLevel] || rawLevel;
-}
-
-function applyLanguage() {
-  const dict = t();
-  document.documentElement.lang = dict.htmlLang;
-  document.getElementById("app-title").innerHTML = `⚡ <span lang="ja">早口言葉</span>${dict.titleSuffix}`;
-
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const key = el.dataset.i18n;
-    if (typeof dict[key] === "string") el.textContent = dict[key];
-  });
-
-  document.getElementById("sound-toggle-btn").textContent = isSoundEnabled() ? dict.soundOn : dict.soundOff;
-  document.getElementById("start-btn").textContent = isPlaying ? dict.restartBtn : dict.startBtn;
-  document.getElementById("in-kanji").placeholder = dict.phKanji;
-  document.getElementById("in-kana").placeholder = dict.phKana;
-  document.getElementById("in-meaning").placeholder = dict.phMeaning;
-
-  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
-
-  if (!isPlaying && elResultPanel.style.display !== "block") {
-    elBadge.textContent = getLevelDisplayName(currentFilter === "ALL" ? "經典入門" : currentFilter);
-    elKanji.className = "kanji sys-msg";
-    elKanji.removeAttribute("lang");
-    elKanji.textContent = dict.idleTitle;
-    elMeaning.textContent = dict.idleMeaning;
-  } else if (isPlaying && currentQuestionObj) {
-    renderCurrentQuestionMeta();
-  }
-
-  if (currentFilter === "五十音特訓") renderGojuonContent();
-  renderCustomList();
-}
-
-// --- 五十音統計與渲染 ---
+// --- 5. 五十音統計與渲染 ---
 function saveKanaStats() {
   localStorage.setItem("hayakuchi_kana_stats", JSON.stringify(kanaStats));
   document.getElementById("mistake-count").textContent = getMistakeKanaList().length;
@@ -301,7 +273,7 @@ document.getElementById("gojuon-content").addEventListener("click", (e) => {
   }
 });
 
-// --- 出題與遊戲流程 ---
+// --- 6. 出題與遊戲主流程 ---
 function buildGojuonQuestion() {
   const candidates = currentGojuonTab === "mistake" ? getMistakeKanaList() : Array.from(selectedKanaSet);
   let chosen = candidates[Math.floor(Math.random() * candidates.length)];
@@ -362,16 +334,16 @@ function renderProgress() {
 }
 
 function startGame() {
-
-// startGame() 內的 pool 取得邏輯：
-  
   if (currentFilter === "五十音特訓") {
     const candidates = currentGojuonTab === "mistake" ? getMistakeKanaList() : Array.from(selectedKanaSet);
     if (candidates.length === 0) { alert(t().alertNoKana); return; }
+  } else if (currentFilter === "詞彙特訓") {
+    const pickedPool = VOCAB_QUESTIONS.filter((_, idx) => selectedVocabSet.has(idx));
+    if (pickedPool.length === 0) { alert(t().alertNoVocab); return; }
+    activePool = [...pickedPool].sort(() => Math.random() - 0.5);
   } else {
-    const pool = currentFilter === "詞彙特訓" ? VOCAB_QUESTIONS
-      : (currentFilter === "自訂題庫" ? customQuestions
-      : (currentFilter === "ALL" ? [...SENTENCE_QUESTIONS, ...customQuestions] : SENTENCE_QUESTIONS.filter(q => q.level === currentFilter)));
+    const pool = currentFilter === "自訂題庫" ? customQuestions
+      : (currentFilter === "ALL" ? [...SENTENCE_QUESTIONS, ...customQuestions] : SENTENCE_QUESTIONS.filter(q => q.level === currentFilter));
     if (pool.length === 0) { alert(t().alertNoPool); return; }
     activePool = [...pool].sort(() => Math.random() - 0.5);
   }
@@ -445,13 +417,14 @@ function recordKanaResult(tokenKana, isCorrect) {
   isCorrect ? kanaStats[baseKana].correct++ : (kanaStats[baseKana].miss++, kanaStats[baseKana].inMistakeList = true);
 }
 
-// --- 核心字元輸入處理（桌機實體鍵盤 & 手機軟鍵盤共用） ---
+// --- 7. 核心字元輸入處理（桌機實體鍵盤 & 手機軟鍵盤共用） ---
 function processTypedChar(rawChar) {
   if (!isPlaying || !/[a-zA-Z\-,.\/\[\]]/.test(rawChar)) return;
   const char = rawChar.toLowerCase();
   const currentToken = tokens[tokenIdx];
   const prevToken = tokenIdx > 0 ? tokens[tokenIdx - 1] : null;
 
+  // 寬容 nn 補齊：若前一個假名是「ん」且只打了一個 n，第二個 n 直接吸收並加分
   if (char === "n" && prevToken && prevToken.kana === "ん" && prevToken.typed === "n") {
     prevToken.typed = "nn";
     playSound("type");
@@ -513,7 +486,7 @@ elMobileCatcher.addEventListener("input", (e) => {
 
 elRomajiBox.addEventListener("click", () => elMobileCatcher.focus());
 
-// --- UI 控制項綁定 ---
+// --- 8. UI 控制項綁定 ---
 document.getElementById("lang-switch").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-lang]");
   if (!btn) return;
@@ -527,9 +500,16 @@ document.getElementById("level-filters").addEventListener("click", (e) => {
   document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
   e.target.classList.add("active");
   currentFilter = e.target.dataset.level;
-  const panel = document.getElementById("gojuon-panel");
-  panel.style.display = currentFilter === "五十音特訓" ? "block" : "none";
+
+  const gojuonPanel = document.getElementById("gojuon-panel");
+  const vocabPanel = document.getElementById("vocab-panel");
+
+  gojuonPanel.style.display = currentFilter === "五十音特訓" ? "block" : "none";
+  vocabPanel.style.display = currentFilter === "詞彙特訓" ? "block" : "none";
+
   if (currentFilter === "五十音特訓") renderGojuonContent();
+  if (currentFilter === "詞彙特訓") renderVocabList();
+
   if (!isPlaying) applyLanguage();
   else startGame();
 });
@@ -605,10 +585,14 @@ document.getElementById("add-q-btn").addEventListener("click", () => {
 });
 
 document.getElementById("start-btn").addEventListener("click", startGame);
-document.getElementById("speak-btn").addEventListener("click", () => speakJapanese(elKanji.textContent));
+document.getElementById("speak-btn").addEventListener("click", () => {
+  speakJapanese(elKanji.textContent);
+  if (isPlaying) elMobileCatcher.focus();
+});
 document.getElementById("skip-btn").addEventListener("click", () => {
   if (!isPlaying) return;
   combo = 0; currentIdx++; loadQuestion(currentIdx); updateStats();
+  elMobileCatcher.focus();
 });
 
 // 初始化
