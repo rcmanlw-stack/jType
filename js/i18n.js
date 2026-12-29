@@ -35,7 +35,10 @@ export const I18N = {
     alertNoKana: "請先勾選至少一個假名，或確認常錯清單內有題目！",
     alertNoPool: "目前選擇的分類沒有題目！",
     alertEmptyInput: "請務必填寫「假名讀音」欄位！",
-    confirmReset: "確定要清空所有五十音的正確率與常錯紀錄嗎？"
+    confirmReset: "確定要清空所有五十音的正確率與常錯紀錄嗎？",
+    vocabListTitle: "📚 詞彙表（勾選要納入打字練習的單字）",
+    vocabSelectedFmt: (sel, total) => `已選 ${sel} / ${total} 詞`,
+    alertNoVocab: "請至少勾選一個要練習的單字！",
   },
   en: {
     htmlLang: "en",
@@ -73,7 +76,14 @@ export const I18N = {
     alertNoKana: "Please select at least one kana, or ensure your Weak Kana list is not empty!",
     alertNoPool: "No items available in the selected category!",
     alertEmptyInput: "Please enter the required Kana reading field!",
-    confirmReset: "Reset all Gojuon accuracy stats and weak kana records?"
+    confirmReset: "Reset all Gojuon accuracy stats and weak kana records?",
+
+    // en 區塊內新增：
+    vocabListTitle: "📚 Vocabulary List (Check words to include in typing drill)",
+    vocabSelectedFmt: (sel, total) => `${sel} / ${total} selected`,
+    alertNoVocab: "Please check at least one word to practice!",
+
+    
   },
   ja: {
     htmlLang: "ja",
@@ -111,6 +121,11 @@ export const I18N = {
     alertNoKana: "練習する仮名を1つ以上選択してください！",
     alertNoPool: "選択されたカテゴリーに問題がありません！",
     alertEmptyInput: "「よみがな」を入力してください！",
-    confirmReset: "五十音の正答率と苦手リストをすべてリセットしますか？"
+    confirmReset: "五十音の正答率と苦手リストをすべてリセットしますか？",
+    // ja 區塊內新增：
+    vocabListTitle: "📚 単語リスト（タイピング練習に含める単語をチェック）",
+    vocabSelectedFmt: (sel, total) => `選択中 ${sel} / ${total} 語`,
+    alertNoVocab: "練習する単語を1つ以上チェックしてください！",
+
   }
 };

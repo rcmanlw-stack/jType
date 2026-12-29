@@ -1,7 +1,7 @@
 :root {
-  /* 預設夜間模式 (Dark) */
   --bg: #0f172a;
   --card: #1e293b;
+  --card-sticky: rgba(30, 41, 59, 0.94);
   --surface: #0f172a;
   --surface-hover: #334155;
   --border: #334155;
@@ -22,10 +22,10 @@
   --font-ja: "Klee One", "Hiragino Kaku Gothic ProN", "Yu Gothic", serif;
 }
 
-/* 日間模式 (Light) — 柔和和紙護眼配色 */
 [data-theme="light"] {
   --bg: #f1f5f9;
   --card: #ffffff;
+  --card-sticky: rgba(255, 255, 255, 0.95);
   --surface: #f8fafc;
   --surface-hover: #e2e8f0;
   --border: #cbd5e1;
@@ -45,7 +45,6 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
 body, button, input { font-family: var(--font-sys); }
 :lang(ja), .ja-text { font-family: var(--font-ja); }
 
@@ -55,7 +54,7 @@ body {
   color: var(--text);
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   min-height: 100vh;
   padding: 16px;
   transition: background-color 0.25s, color 0.25s;
@@ -67,10 +66,23 @@ body {
   background: var(--card);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
-  padding: 24px 28px;
+  padding: 0 28px 24px;
   box-shadow: var(--shadow);
   text-align: center;
   transition: background-color 0.25s, border-color 0.25s;
+}
+
+/* ================= 置頂固定目錄列 ================= */
+.sticky-top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--card-sticky);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 18px 0 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
 }
 
 header {
@@ -78,24 +90,14 @@ header {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 14px;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
 h1 { font-size: clamp(1.05rem, 2.5vw, 1.3rem); margin: 0; color: var(--accent); text-align: left; }
 .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-.icon-btn {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 5px 10px;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  line-height: 1;
-}
+.icon-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 8px; font-size: 0.9rem; line-height: 1; }
 .icon-btn:hover { background: var(--surface-hover); }
 
 .lang-switch { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
@@ -105,8 +107,7 @@ h1 { font-size: clamp(1.05rem, 2.5vw, 1.3rem); margin: 0; color: var(--accent); 
 .stats { display: flex; gap: 14px; font-size: 0.9rem; color: var(--muted); }
 .stats span b { color: var(--text); font-size: 1.05rem; }
 
-/* 工具列與橫向可滑動分類列 */
-.toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
 .tool-actions, .gojuon-tabs, .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
@@ -115,7 +116,105 @@ h1 { font-size: clamp(1.05rem, 2.5vw, 1.3rem); margin: 0; color: var(--accent); 
 .filter-btn[data-level="詞彙特訓"].active { background: var(--vocab-accent); border-color: var(--vocab-accent); color: #ffffff; }
 .filter-btn[data-level="五十音特訓"].active { background: var(--kana-accent); border-color: var(--kana-accent); color: #ffffff; }
 
-/* 五十音面板 */
+/* ================= 詞彙列表與勾選控制台 ================= */
+.vocab-panel {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  text-align: left;
+}
+.vocab-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.9rem;
+}
+.vocab-counter {
+  margin-left: 8px;
+  font-size: 0.82rem;
+  color: var(--vocab-accent);
+  font-weight: 600;
+}
+.vocab-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 8px;
+  max-height: 250px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.vocab-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s, opacity 0.15s;
+}
+.vocab-item.checked {
+  border-color: var(--vocab-accent);
+  background: rgba(192, 132, 252, 0.08);
+}
+.vocab-item:not(.checked) {
+  opacity: 0.6;
+}
+.vocab-item-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.vocab-item input[type="checkbox"] {
+  margin-top: 3px;
+  accent-color: var(--vocab-accent);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.vocab-word-main {
+  font-family: var(--font-ja);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text);
+}
+.vocab-word-kana {
+  font-family: var(--font-ja);
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.vocab-word-desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vocab-speak-mini {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 4px 7px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+/* ================= 五十音面板 ================= */
 .gojuon-panel { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; text-align: left; }
 .gojuon-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px; }
 .script-switch { display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
@@ -149,7 +248,7 @@ h1 { font-size: clamp(1.05rem, 2.5vw, 1.3rem); margin: 0; color: var(--accent); 
 .mistake-card .m-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
 .remove-mistake-btn { background: rgba(239, 68, 68, 0.14); color: var(--error); padding: 4px 8px; font-size: 0.76rem; border-radius: 6px; }
 
-/* 遊戲主區 — 使用 clamp() 流體縮放適應大小螢幕 */
+/* 遊戲主區 */
 .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--accent); }
 .badge.vocab { background: rgba(168, 85, 247, 0.14); border-color: var(--vocab-accent); color: var(--vocab-accent); }
 .badge.kana-mode { background: rgba(16, 185, 129, 0.14); border-color: var(--kana-accent); color: var(--kana-accent); }
@@ -177,7 +276,6 @@ h1 { font-size: clamp(1.05rem, 2.5vw, 1.3rem); margin: 0; color: var(--accent); 
 .romaji-done { color: var(--success); }
 .romaji-todo { color: var(--romaji-todo); }
 
-/* 隱藏的手機軟鍵盤觸發框（字體設 16px 防止 iOS 自動放大畫面） */
 #mobile-catcher {
   position: absolute;
   inset: 0;
@@ -222,21 +320,21 @@ input:focus { outline: none; border-color: var(--accent); }
 .del-btn { background: transparent; border: none; color: var(--error); padding: 4px 8px; font-size: 0.8rem; }
 .hint { margin-top: 16px; font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
 
-/* ================= 手機與平板小螢幕專屬響應式斷點 ================= */
+/* 手機與平板小螢幕響應式斷點 */
 @media (max-width: 640px) {
-  body { padding: 8px; align-items: flex-start; }
-  .container { padding: 16px 14px; border-radius: 12px; }
-  header { gap: 8px; padding-bottom: 10px; margin-bottom: 12px; }
+  body { padding: 8px; }
+  .container { padding: 0 12px 18px; border-radius: 12px; }
+  .sticky-top-bar { padding: 12px 0 10px; margin-bottom: 12px; }
+  header { gap: 8px; margin-bottom: 8px; }
   .header-right { width: 100%; justify-content: space-between; }
   .stats { gap: 10px; font-size: 0.84rem; }
 
-  /* 分類按鈕改為單行橫向滑動，節省手機垂直高度 */
   .toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
   .filter-group { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
   .filter-group::-webkit-scrollbar { display: none; }
   .tool-actions { justify-content: flex-end; }
 
-  /* 五十音表格在手機上更緊湊 */
+  .vocab-list-grid { grid-template-columns: 1fr; max-height: 210px; }
   .gojuon-panel { padding: 12px 10px; }
   .kana-cell { min-width: 44px; padding: 5px 2px; }
   .kana-cell .k-char { font-size: 1.05rem; }

@@ -55,6 +55,100 @@ const elCombo = document.getElementById("combo");
 const elScore = document.getElementById("score");
 const elResultPanel = document.getElementById("result-panel");
 
+// --- 1. 狀態初始化區塊加入詞彙勾選集合（預設全選） ---
+const savedVocabSel = JSON.parse(localStorage.getItem("hayakuchi_vocab_sel") || "null");
+let selectedVocabSet = new Set(
+  Array.isArray(savedVocabSel) ? savedVocabSel : VOCAB_QUESTIONS.map((_, idx) => idx)
+);
+
+function saveVocabSelection() {
+  localStorage.setItem("hayakuchi_vocab_sel", JSON.stringify(Array.from(selectedVocabSet)));
+}
+
+// --- 2. 詞彙列表渲染與互動 ---
+function renderVocabList() {
+  const dict = t();
+  const grid = document.getElementById("vocab-list-grid");
+  const counter = document.getElementById("vocab-selected-count");
+  counter.textContent = dict.vocabSelectedFmt(selectedVocabSet.size, VOCAB_QUESTIONS.length);
+
+  grid.innerHTML = VOCAB_QUESTIONS.map((item, idx) => {
+    const isChecked = selectedVocabSet.has(idx);
+    const meaningText = typeof item.meaning === "object" ? item.meaning[currentLang] : item.meaning;
+    return `
+      <div class="vocab-item ${isChecked ? "checked" : ""}" data-vocab-idx="${idx}">
+        <div class="vocab-item-left">
+          <input type="checkbox" ${isChecked ? "checked" : ""} aria-label="${item.kanji}" />
+          <div style="min-width:0;">
+            <div>
+              <span class="vocab-word-main" lang="ja">${item.kanji}</span>
+              ${item.kanji !== item.kana ? `<span class="vocab-word-kana" lang="ja">(${item.kana})</span>` : ""}
+            </div>
+            <div class="vocab-word-desc">${meaningText}</div>
+          </div>
+        </div>
+        <button class="vocab-speak-mini" data-vocab-speak="${item.kanji}" title="朗讀">🔊</button>
+      </div>`;
+  }).join("");
+}
+
+document.getElementById("vocab-list-grid").addEventListener("click", (e) => {
+  const speakBtn = e.target.closest("[data-vocab-speak]");
+  if (speakBtn) {
+    e.stopPropagation();
+    speakJapanese(speakBtn.dataset.vocabSpeak);
+    return;
+  }
+  const card = e.target.closest("[data-vocab-idx]");
+  if (!card) return;
+  const idx = Number(card.dataset.vocabIdx);
+  selectedVocabSet.has(idx) ? selectedVocabSet.delete(idx) : selectedVocabSet.add(idx);
+  saveVocabSelection();
+  renderVocabList();
+});
+
+document.getElementById("select-all-vocab-btn").addEventListener("click", () => {
+  VOCAB_QUESTIONS.forEach((_, idx) => selectedVocabSet.add(idx));
+  saveVocabSelection();
+  renderVocabList();
+});
+
+document.getElementById("clear-all-vocab-btn").addEventListener("click", () => {
+  selectedVocabSet.clear();
+  saveVocabSelection();
+  renderVocabList();
+});
+
+// --- 3. 在 applyLanguage() 中同步更新詞彙列表語系 ---
+// 在 applyLanguage() 結尾補上一行：
+if (currentFilter === "詞彙特訓") renderVocabList();
+
+// --- 4. 在分類切換監聽器中控制 vocab-panel 顯示與隱藏 ---
+document.getElementById("level-filters").addEventListener("click", (e) => {
+  if (!e.target.classList.contains("filter-btn")) return;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  e.target.classList.add("active");
+  currentFilter = e.target.dataset.level;
+
+  const gojuonPanel = document.getElementById("gojuon-panel");
+  const vocabPanel = document.getElementById("vocab-panel");
+
+  gojuonPanel.style.display = currentFilter === "五十音特訓" ? "block" : "none";
+  vocabPanel.style.display = currentFilter === "詞彙特訓" ? "block" : "none";
+
+  if (currentFilter === "五十音特訓") renderGojuonContent();
+  if (currentFilter === "詞彙特訓") renderVocabList();
+
+  if (!isPlaying) applyLanguage();
+  else startGame();
+});
+
+// --- 5. 在 startGame() 中只抽取「已勾選」的詞彙進入打字練習 ---
+  } else if (currentFilter === "詞彙特訓") {
+    const pickedPool = VOCAB_QUESTIONS.filter((_, idx) => selectedVocabSet.has(idx));
+    if (pickedPool.length === 0) { alert(t().alertNoVocab); return; }
+    activePool = [...pickedPool].sort(() => Math.random() - 0.5);
+  }
 function t() { return I18N[currentLang]; }
 
 function getLevelDisplayName(rawLevel) {
